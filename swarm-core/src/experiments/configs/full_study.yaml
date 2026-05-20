@@ -1,0 +1,24 @@
+# Full factorial experiment configuration
+# This extends default.yaml — values here override the defaults.
+
+experiment:
+  algorithms:
+    - single_rover
+    - greedy_nearest
+    - aco
+    - market
+    - ares
+    - hermes
+
+  swarm_sizes: [1, 5, 10, 25, 50, 100, 200]
+  terrain_profiles: [open_plain, rocky_highland, crater_complex]
+  failure_rates: [0.0, 0.1, 0.2, 0.3, 0.5]
+  repeats: 30
+
+engine:
+  max_steps: 2000
+  failure_step: 100
+
+terrain:
+  grid_width: 100
+  grid_height: 100

@@ -1,0 +1,92 @@
+# ============================================================
+# Default simulation configuration
+# All values can be overridden by experiment-specific configs.
+# ============================================================
+
+terrain:
+  grid_width: 100       # cells
+  grid_height: 100        # cells
+  profile: "open_plain"   # open_plain | rocky_highland | crater_complex -> Elysium Planitia, Jezero, Terra Cimmeria
+  use_real: true           # use bundled real terrain tiles from data/mars/
+  seed: 42
+  science_target_density: 0.05   # fraction of explorable cells with targets
+  science_target_value_range: [1.0, 10.0]
+
+agents:
+  # Swarm composition: fractions must sum to 1.0
+  composition:
+    rover_fraction: 0.60
+    scout_fraction: 0.25
+    relay_fraction: 0.15
+  total_agents: 50
+
+  rover:
+    speed: 1               # cells/step (on flat regolith)
+    sensing_radius: 3      # cells
+    comm_radius: 8         # cells
+    energy_budget: 500     # energy units
+    energy_per_step: 1.0   # base cost (multiplied by terrain wt)
+    science_capable: true
+    passive_recharge_rate: 0.5   # RTG baseline (energy/step, always on)
+    solar_recharge_rate: 1.0     # additional from solar panels during day
+
+  scout:
+    speed: 2               # cells/step (ignores terrain cost)
+    sensing_radius: 5      # cells (elevated vantage)
+    comm_radius: 12        # cells
+    energy_budget: 300     # increased reserve for overnight endurance
+    energy_per_step: 2.5   # rotorcraft power demand
+    science_capable: false
+    passive_recharge_rate: 1.5   # RTG sized to sustain overnight flight (net-positive per cycle)
+    solar_recharge_rate: 2.5     # large dorsal array; fast solar charging
+
+  relay:
+    speed: 2               # fast enough to outpace rovers and bridge gaps
+    sensing_radius: 0      # no science capability
+    comm_radius: 60        # extended range is their purpose
+    energy_budget: 1000    # long-duration power
+    energy_per_step: 0.2
+    science_capable: false
+    passive_recharge_rate: 0.1   # minimal RTG (relay is low-power)
+    solar_recharge_rate: 0.3     # small solar keeps it topped up during day
+
+communication:
+  message_buffer_size: 50     # max queued messages per agent
+  relay_ttl: 5                # time-to-live hops for relayed messages
+  # Agents outside the swarm's largest connected component for more than
+  # this many consecutive steps are safe-held (cannot receive new orders).
+  # Models realistic planetary-comms latency: policies may plan globally
+  # but isolated agents cannot act on plans they never received.
+  # Per-role — scouts are aerial and more autonomy-capable, so tolerate
+  # longer disconnection; ground rovers need frequent command sync.
+  connectivity_tolerance:
+    rover: 35
+    scout: 80
+    relay: 50
+
+engine:
+  max_steps: 2000
+  failure_step: 100        # inject fault-sweep failures early, before coverage saturates
+  detect_failure_delay: 10    # steps until neighbours notice loss
+  energy_recharge_steps: 50   # fallback recharge delay for agents with no passive recharge
+
+# Day/night energy cycle (solar panels + RTG baseline)
+energy_cycle:
+  day_night_period: 200        # steps per full day+night cycle
+  day_fraction: 0.60           # fraction of the cycle that counts as "day"
+
+experiment:
+  failure_rates: [0.0, 0.1, 0.2, 0.3, 0.5]
+  swarm_sizes: [1, 5, 10, 25, 50, 100, 200]
+  terrain_profiles: ["open_plain", "rocky_highland", "crater_complex"]
+  repeats: 30
+  algorithms:
+    - single_rover
+    - greedy_nearest
+    - aco
+    - market
+    - ares
+    - hermes
+
+metrics:
+  coverage_thresholds: [0.80, 0.90, 0.95]

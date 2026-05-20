@@ -1,0 +1,22 @@
+# Lightweight config for a fast smoke-test / debugging run
+experiment:
+  algorithms:
+    - single_rover
+    - greedy_nearest
+    - aco
+    - market
+    - ares
+    - hermes
+
+  swarm_sizes: [10, 25]
+  terrain_profiles: [open_plain, rocky_highland]
+  failure_rates: [0.0, 0.3]
+  repeats: 3
+
+engine:
+  max_steps: 300
+  failure_step: 100
+
+terrain:
+  grid_width: 50
+  grid_height: 50
